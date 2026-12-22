@@ -9,7 +9,7 @@ A daily-bar backtester for swing (overnight) futures strategies that tries to ca
 A backtest that cannot tell you when it is cheating is worse than no backtest. This one ships a causality gate: before a strategy's result is reported at all, the strategy must give the same decisions when the future is removed,
 when the future is replaced with garbage, and when the backtest is replayed one day at a time through a fake broker.
 
-[YOUR EXPERIENCE: Which lookahead bug (yours or someone else's) convinced you that hygiene checks on features are not enough? What did it look like when you finally saw it?]
+Ex: One strategy from the no-wick candle family gave positive returns in a previous backtester until a lookahead bug was found, after which it was negative in the majority of years.
 
 ## What is in it
 
@@ -51,8 +51,6 @@ The causality gate (`gate`, `eod_replay`), in order:
 
 The tests include mutation tests: strategies with planted lookahead (one that reads tomorrow's close, one that normalises with a statistic of the whole frame, one whose decisions depend on call history) that the gate must fail.
 
-[YOUR EXPERIENCE: Why daily bars and overnight holds? What did you want this backtester to make impossible, and what did it make easier than you expected?]
-
 ## Run it
 
 Requires Python 3.11 or newer (the commands below were run on Python 3.14.6). Dependencies, from `pyproject.toml`: `numpy`, `pandas`, `tzdata`; the `dev` extra adds `pytest>=8`.
@@ -92,8 +90,7 @@ Exit status of the bench: 0 complete, 1 stopped by the break-even filter or a ca
 - All data is synthetic; no real data is included. `data.load_minutes` enforces the seal date and then raises `NotImplementedError`: real-data loading is not part of this package.
 - The fee profile `config/fee_profiles/example_fee_profile.toml` is obviously fake (broker `EXAMPLE_ONLY`). Replace it with verified numbers before relying on any cost figure.
 - Everything broker-facing ran only against fakes. The IBKR-style adapter, roll handling and calendar rules in the sister harness have never run against a real broker, contract roll or exchange; IBKR behaviours are unverified. The replay driver here is a stand-in for a real order pipeline. Calendar rules were not checked against a live exchange page.
-
-[YOUR EXPERIENCE: What did you learn about backtesting costs and fills that you would not have believed before you built this? One surprising number is enough.]
+- Hundreds of strategies that have small but sustainable edge were destroyed by even a small increase in costs
 
 ## Honest caveats
 
